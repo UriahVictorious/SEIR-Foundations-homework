@@ -1,0 +1,425 @@
+SUBNETTING PRACTICE — Vincent Woods
+7.2 Questions 1–7
+
+Q1: Convert 21 and 23 to binary.
+
+Answer:
+
+21 = 00010101
+23 = 00010111
+
+Work:
+
+21 = 16 + 4 + 1
+23 = 16 + 4 + 2 + 1
+Bit weights: 128 64 32 16  8  4  2  1
+21 bits:       0  0  0  1  0  1  0  1  (16 + 4 + 1 = 21)
+23 bits:       0  0  0  1  0  1  1  1  (16 + 4 + 2 + 1 = 23)
+
+Q2: Identify the tier and AZ for 10.20.12.50.
+
+Answer:
+
+Third octet = 12
+Tier and AZ cannot be determined without the VPC subnet allocation scheme.
+Fixed with Claude: 10.20.12.50 is in 10.20.12.0/24. Third octet 12 is in the .11-.13 group,
+so it is Private Subnet 1, and .12 is the second AZ, so AZ B (us-east-1b).
+I missed that the tier and AZ come from the template.
+
+Work:
+
+Break the IP into four octets: 10.20.12.50.
+The third octet is 12.
+The tier and AZ depend on how the VPC network was designed.
+Fixed:
+Private Subnet 1, AZ B.
+In Theo's plan, third octets 11-13 are Private Subnet 1 and the last digit gives the AZ (2 = B).
+10.20.12.50 is inside 10.20.12.0/24. I missed that the question uses Theo's allocation scheme.
+
+Q3: Calculate the mask, total addresses and AWS assignable addresses for /26.
+
+Answer:
+
+Subnet mask: 255.255.255.192
+Total addresses: 64
+AWS assignable addresses: 59
+
+Work:
+
+Host bits = 32 - 26 = 6
+Total addresses = 2^6 = 64
+AWS usable addresses = 64 - 5 = 59
+Mask in binary: 11111111.11111111.11111111.11000000
+Last octet: 128 + 64 = 192, so the mask is 255.255.255.192.
+
+Q4: Does 10.20.13.0/24 overlap 10.20.0.0/20?
+
+Answer: Yes, they overlap.
+
+Work:
+
+10.20.0.0/20 covers 10.20.0.0–10.20.15.255.
+10.20.13.0/24 covers 10.20.13.0–10.20.13.255.
+The /24 subnet is entirely inside the /20 subnet.
+
+Q5: Is 172.31.255.254 RFC 1918? What about 172.32.0.1?
+
+Answer:
+
+172.31.255.254 = Yes, private.
+172.32.0.1 = No, not private.
+
+Work:
+
+RFC 1918 private range: 172.16.0.0/12.
+The range ends at 172.31.255.255.
+172.31.255.254 is inside the range.
+172.32.0.1 is outside the range.
+
+Q6: Why can an EC2 instance in a public subnet connect to a private Aurora instance without a NAT gateway?
+
+Answer: Because both resources communicate through the VPC local route.
+
+Work:
+
+The VPC local route allows communication between resources inside the same VPC.
+They communicate using private IP addresses.
+A NAT gateway is only needed when private resources need outbound internet access.
+The Aurora security group must also allow the database port from the EC2 instance's security group.
+
+Q7: Divide 10.20.50.0/24 into four /26 networks.
+
+Answer:
+
+10.20.50.0/26
+10.20.50.64/26
+10.20.50.128/26
+10.20.50.192/26
+
+Work:
+
+Four subnets require borrowing 2 bits.
+/24 + 2 = /26.
+Each subnet contains 2^6 = 64 addresses.
+Increment by 64 each time.
+7.3 Easy (8–12)
+
+Q8: Convert 192 to binary.
+
+Answer: 11000000
+
+Work:
+
+192 = 128 + 64.
+Therefore, the binary representation is 11000000.
+Bit weights: 128 64 32 16  8  4  2  1
+192 bits:      1  1  0  0  0  0  0  0  (128 + 64 = 192)
+
+Q9: Convert 00101101 to decimal.
+
+Answer: 45
+
+Work:
+
+32 + 8 + 4 + 1 = 45.
+Bit weights: 128 64 32 16  8  4  2  1
+00101101:      0  0  1  0  1  1  0  1  (32 + 8 + 4 + 1 = 45)
+
+Q10: How many total addresses are in a /28? How many can you actually use in an AWS subnet that size?
+
+Answer:
+
+Total addresses: 16
+AWS usable addresses: 11
+
+Work:
+
+Host bits = 32 - 28 = 4.
+Total addresses = 2^4 = 16.
+AWS usable addresses = 16 - 5 = 11.
+
+Q11: The Class A private range is 10.0.0.0/8. What are its first and last addresses? Is 10.255.255.254 private? Is 11.0.0.1? Why or why not?
+
+Answer:
+
+First address: 10.0.0.0
+Last address: 10.255.255.255
+10.255.255.254: Yes, private.
+11.0.0.1: No, not private.
+
+Work:
+
+The RFC 1918 private range is 10.0.0.0/8.
+This includes every address from 10.0.0.0 through 10.255.255.255.
+11.0.0.1 starts with 11 instead of 10, so it is outside the private range.
+
+Q12: Write the /20 subnet mask in dotted decimal. Show the mask in binary first.
+
+Answer:
+
+Binary: 11111111.11111111.11110000.00000000
+Dotted decimal: 255.255.240.0
+
+Work:
+
+The first 16 bits are ones.
+The next 4 bits are ones.
+Total number of network bits = 20.
+Convert each octet to decimal: 255.255.240.0.
+Bit weights: 128 64 32 16  8  4  2  1
+Third octet:   1  1  1  1  0  0  0  0  (128 + 64 + 32 + 16 = 240)
+
+7.4 Medium (13–17)
+
+Q13: An instance has the address 10.20.37.200/22. What is the network address of its subnet, the last address, and the AWS usable range? How many AWS usable addresses is that?
+
+Answer:
+
+Network address: 10.20.36.0
+Last address: 10.20.39.255
+AWS usable range: 10.20.36.4–10.20.39.254
+AWS usable addresses: 1,019
+
+Work:
+
+/22 mask = 255.255.252.0.
+Block size = 256 - 252 = 4.
+The closest multiple of 4 below 37 is 36.
+The subnet starts at 10.20.36.0.
+The subnet ends at 10.20.39.255.
+Host bits = 32 - 22 = 10.
+Total addresses = 2^10 = 1,024.
+AWS usable addresses = 1,024 - 5 = 1,019.
+
+Q14: Your VPC is 10.84.0.0/16. Which of these could be a subnet in it: a) 10.84.4.0/22, b) 10.84.6.0/23, c) 10.84.5.0/23, d) 10.85.0.0/24? For each one that can't, say why. Then: do any of the valid ones overlap each other?
+
+Answer:
+
+a) 10.84.4.0/22
+
+Valid.
+It is inside the VPC and starts on a valid /22 boundary.
+Range: 10.84.4.0–10.84.7.255.
+
+b) 10.84.6.0/23
+
+Valid.
+It is inside the VPC and starts on a valid /23 boundary.
+Range: 10.84.6.0–10.84.7.255.
+
+c) 10.84.5.0/23
+
+Invalid.
+A /23 must start on an even third octet.
+5 is not divisible by 2.
+
+d) 10.85.0.0/24
+
+Invalid.
+It is outside the VPC because the second octet is 85 instead of 84.
+
+The valid subnets do overlap.
+
+Work:
+
+VPC range: 10.84.0.0–10.84.255.255.
+A /22 must start at a multiple of 4.
+A /23 must start at a multiple of 2.
+Option a covers 10.84.4.0–10.84.7.255.
+Option b covers 10.84.6.0–10.84.7.255.
+Both cover 10.84.6.0–10.84.7.255, so they overlap.
+
+Q15: A team needs a subnet with at least 500 usable addresses in AWS. What is the smallest subnet (largest prefix number) that works? Show why one size smaller doesn't.
+
+Answer: /23
+
+Work:
+
+AWS reserves 5 addresses.
+500 + 5 = 505 total addresses.
+A /23 has 512 total addresses.
+512 - 5 = 507 usable addresses.
+A /24 has 256 total addresses.
+256 - 5 = 251 usable addresses.
+Therefore, /23 is the smallest subnet that works.
+
+Q16: Split 10.84.10.0/24 into 8 equal subnets. What prefix do they use? List all eight.
+
+Answer:
+
+10.84.10.0/27
+10.84.10.32/27
+10.84.10.64/27
+10.84.10.96/27
+10.84.10.128/27
+10.84.10.160/27
+10.84.10.192/27
+10.84.10.224/27
+
+Work:
+
+8 subnets = 2^3.
+Borrow 3 bits.
+/24 + 3 = /27.
+Each subnet contains 256 / 8 = 32 addresses.
+Increment by 32 for each subnet.
+
+Q17: A subnet mask is 255.255.255.224. What is the prefix (/?), how many total addresses, and how many AWS usable?
+
+Answer:
+
+Prefix: /27
+Total addresses: 32
+AWS usable addresses: 27
+
+Work:
+
+224 in binary = 11100000.
+The first three octets contain 24 ones.
+The last octet contains 3 ones.
+24 + 3 = /27.
+Host bits = 32 - 27 = 5.
+Total addresses = 2^5 = 32.
+AWS usable addresses = 32 - 5 = 27.
+Bit weights: 128 64 32 16  8  4  2  1
+224 bits:      1  1  1  0  0  0  0  0  (128 + 64 + 32 = 224)
+
+7.5 Hard (18–20)
+
+Q18: Design under constraints. Your VPC is 10.50.0.0/16. You need 3 public subnets with at least 200 usable addresses each, and 6 private subnets with at least 1,000 usable addresses each, spread across 3 AZs. Give a CIDR for all nine. None may overlap, and each must start on a valid boundary. Explain how you chose the sizes and starting addresses.
+
+Answer:
+
+Subnet	Availability Zone	CIDR
+Private 1	AZ-A	10.50.0.0/22
+Private 2	AZ-A	10.50.4.0/22
+Private 3	AZ-B	10.50.8.0/22
+Private 4	AZ-B	10.50.12.0/22
+Private 5	AZ-C	10.50.16.0/22
+Private 6	AZ-C	10.50.20.0/22
+Public 1	AZ-A	10.50.100.0/24
+Public 2	AZ-B	10.50.101.0/24
+Public 3	AZ-C	10.50.102.0/24
+
+Work:
+
+Public subnets need at least 200 usable addresses.
+200 + 5 = 205 total addresses.
+The next power of 2 is 256.
+Therefore, public subnets use /24.
+Each /24 provides 251 AWS usable addresses.
+Private subnets need at least 1,000 usable addresses.
+1,000 + 5 = 1,005 total addresses.
+The next power of 2 is 1,024.
+Therefore, private subnets use /22.
+Each /22 provides 1,019 AWS usable addresses.
+A /22 must start at a multiple of 4 in the third octet.
+A /24 must start on a valid 256-address boundary.
+The private subnets use the lower portion of the VPC.
+The public subnets use a separate portion of the VPC.
+None of the nine subnets overlap.
+Each AZ has two private subnets and one public subnet.
+One size smaller is too small: /25 gives 128 - 5 = 123 usable, and /23 gives 512 - 5 = 507 usable.
+
+Q19: Which way does the packet go? A subnet's route table has three routes.
+
+Answer:
+
+a) 10.20.22.81
+
+Route: local.
+Matches 10.20.0.0/16.
+
+b) 10.30.4.4
+
+Route: pcx-0abc.
+Matches 10.30.0.0/16.
+
+c) 8.8.8.8
+
+Route: igw-0abc.
+Matches 0.0.0.0/0.
+
+d) 10.99.0.5
+
+Route: igw-0abc.
+Matches 0.0.0.0/0.
+
+Work:
+
+Routers use longest prefix matching.
+The most specific matching route wins.
+A /16 is more specific than a /0.
+Therefore, 10.20.22.81 uses the local route instead of the Internet Gateway.
+10.30.4.4 uses the VPC peering connection.
+8.8.8.8 uses the Internet Gateway.
+10.99.0.5 matches the default route and is sent toward the Internet Gateway.
+However, 10.99.0.5 is a private RFC 1918 address.
+Public internet routers do not route private IP addresses, so the packet cannot reach that private destination through the public internet.
+So in d), the packet is dropped and never reaches 10.99.0.5.
+
+Q20: Don't collide with the office. Your company's on-premises network uses 10.0.0.0/12, and you're about to connect a new VPC to it over a VPN. Which of these VPC CIDRs are safe (no overlap): a) 10.20.0.0/16, b) 10.8.0.0/16, c) 10.15.0.0/16, d) 10.16.0.0/12? Prove every answer in binary, using the second octet.
+
+Answer:
+
+a) 10.20.0.0/16
+
+Safe. No overlap.
+
+b) 10.8.0.0/16
+
+Not safe. Overlaps.
+
+c) 10.15.0.0/16
+
+Not safe. Overlaps.
+
+d) 10.16.0.0/12
+
+Safe. No overlap.
+
+Work:
+
+The office network is 10.0.0.0/12.
+
+A /12 fixes the first 12 bits.
+The first octet is 10.
+The first four bits of the second octet must be 0000.
+Therefore, the office network covers 10.0.0.0–10.15.255.255.
+
+Option a: 10.20.0.0/16
+
+Second octet: 20.
+Binary: 00010100.
+First four bits: 0001.
+Does not match 0000.
+Safe.
+
+Option b: 10.8.0.0/16
+
+Second octet: 8.
+Binary: 00001000.
+First four bits: 0000.
+Matches the office network.
+Not safe.
+
+Option c: 10.15.0.0/16
+
+Second octet: 15.
+Binary: 00001111.
+First four bits: 0000.
+Matches the office network.
+Not safe.
+
+Option d: 10.16.0.0/12
+
+Second octet: 16.
+Binary: 00010000.
+First four bits: 0001.
+Does not match 0000.
+Safe.
+
+Final result:
+
+Safe CIDRs: a and d.
+Overlapping CIDRs: b and c.
